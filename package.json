@@ -1,0 +1,43 @@
+{
+    "$schema": "https://www.schemastore.org/package.json",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "build": "vite build",
+        "dev": "vite",
+        "test": "vitest run",
+        "lint": "eslint resources/js",
+        "format": "prettier --write resources/js"
+    },
+    "devDependencies": {
+        "@eslint/js": "^10.0.1",
+        "@vitejs/plugin-vue": "^6.0.11",
+        "@vue/test-utils": "^2.6.0",
+        "concurrently": "^10.0.3",
+        "eslint": "^10.16.0",
+        "eslint-config-prettier": "^10.1.9",
+        "eslint-plugin-vue": "^10.13.0",
+        "globals": "^17.14.0",
+        "jsdom": "^31.0.1",
+        "laravel-vite-plugin": "^3.1",
+        "prettier": "^3.10.1",
+        "sass-embedded": "^1.108.2",
+        "vite": "^8.0.0",
+        "vite-plugin-vuetify": "^2.1.3",
+        "vitest": "^5.1.2"
+    },
+    "optionalDependencies": {
+        "@laravel/multiplex": "^0.4.1"
+    },
+    "dependencies": {
+        "@mdi/js": "^7.4.47",
+        "@vuelidate/core": "^2.0.3",
+        "@vuelidate/validators": "^2.0.4",
+        "ky": "^2.2.0",
+        "pinia": "^4.1.0",
+        "vue": "^3.5.46",
+        "vue-i18n": "^11.4.24",
+        "vue-router": "^5.6.0",
+        "vuetify": "^4.3.5"
+    }
+}
