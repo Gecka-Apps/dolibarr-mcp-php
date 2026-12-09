@@ -23,7 +23,7 @@ use ReflectionClass;
  * @license AGPL-3.0-or-later
  */
 #[Name('Dolibarr')]
-#[Version('0.1.2')]
+#[Version('0.1.3')]
 #[Instructions('Access to the Dolibarr ERP of the connected user. Every call runs with that user\'s Dolibarr rights, so only the tools the user may use are listed. Identifiers are internal Dolibarr numeric IDs; list tools paginate from page 1. Calendar dates are YYYY-MM-DD as Dolibarr shows them, date-times are ISO 8601 with the offset of the Dolibarr server.')]
 class DolibarrServer extends Server
 {
