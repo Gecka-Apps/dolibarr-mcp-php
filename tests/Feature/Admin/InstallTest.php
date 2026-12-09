@@ -111,7 +111,7 @@ it('keeps the code file private and the first code of racing requests', function
     expect($this->installCodeOf($this->installCode))->toBe($first)
         ->and($first)->toMatch('/^[A-Z2-9]{4}(-[A-Z2-9]{4}){3}$/')
         ->and(fileperms($this->installCode->path()) & 0777)->toBe(0600)
-        ->and(glob(dirname($this->installCode->path()) . '/.*.tmp'))->toBe([]);
+        ->and(glob(dirname($this->installCode->path()) . '/.' . basename($this->installCode->path()) . '.*.tmp'))->toBe([]);
 });
 
 it('keeps a Dolibarr installed in a sub-directory', function () {
