@@ -86,4 +86,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           ZIP: ${{ steps.build.outputs.zip }}
-        run: gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "$GITHUB_REF_NAME" --generate-notes "$ZIP" "$ZIP.sha256"
+        run: |
+          git fetch --force origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
+          title=$(git tag --list --format='%(contents:subject)' "$GITHUB_REF_NAME")
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "${title:-$GITHUB_REF_NAME}" --generate-notes "$ZIP" "$ZIP.sha256"
