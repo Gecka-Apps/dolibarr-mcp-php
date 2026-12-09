@@ -222,6 +222,7 @@ export default {
     },
     tools: {
         title: 'Tools',
+        intro: 'The tools Claude can use on your behalf, according to your Dolibarr rights and your permissions on this server.',
         count: 'No tools | {n} tool | {n} tools',
         countFiltered: '{shown} of {total} tool | {shown} of {total} tools',
         filter: 'Filter tools',

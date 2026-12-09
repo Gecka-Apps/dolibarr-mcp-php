@@ -224,6 +224,7 @@ export default {
     },
     tools: {
         title: 'Outils',
+        intro: 'Les outils que Claude peut utiliser en votre nom, selon vos droits Dolibarr et vos autorisations sur ce serveur.',
         count: 'Aucun outil | {n} outil | {n} outils',
         countFiltered: '{shown} sur {total} outil | {shown} sur {total} outils',
         filter: 'Filtrer les outils',

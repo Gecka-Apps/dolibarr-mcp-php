@@ -85,6 +85,7 @@ describe('ToolsView', () => {
         expect(wrapper.find('[data-domain="SupplierOrders"] h2').text()).toBe('Supplier orders 1');
         expect(wrapper.find('[data-domain="Invoices"] h2').text()).toBe('Invoices 2');
         expect(wrapper.find('[data-test="count"]').text()).toBe('4 tools');
+        expect(wrapper.find('[data-test="intro"]').exists()).toBe(true);
     });
 
     it('shows names in monospace and descriptions as the server sends them', async () => {
@@ -154,6 +155,7 @@ describe('ToolsView', () => {
         expect(get).not.toHaveBeenCalled();
         expect(wrapper.find('[data-test="no-access"]').exists()).toBe(true);
         expect(wrapper.find('[data-test="count"]').exists()).toBe(false);
+        expect(wrapper.find('[data-test="intro"]').exists()).toBe(false);
     });
 
     it('shows the missing access when the server refuses the list', async () => {

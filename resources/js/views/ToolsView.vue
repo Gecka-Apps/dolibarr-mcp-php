@@ -93,6 +93,7 @@ const count = computed(() => {
     <div class="app-page">
         <header class="app-page__header">
             <h1>{{ t('tools.title') }}</h1>
+            <p v-if="!noAccess" data-test="intro">{{ t('tools.intro') }}</p>
             <p v-if="tools.loaded && !noAccess" class="app-numeric" data-test="count">
                 {{ count }}
             </p>
