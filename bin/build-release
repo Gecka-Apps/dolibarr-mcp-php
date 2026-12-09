@@ -57,7 +57,14 @@ if [[ -n $(git status --porcelain) ]]; then
 fi
 
 echo "==> Installing PHP dependencies"
+
+# Composer writes the version and the commit of the root package to
+# vendor/composer/installed.php, read from the git checkout it finds around
+# it: the branch or the tag that happens to be checked out. This file hides
+# that checkout from it.
+printf 'gitdir: /nonexistent\n' > "$source/.git"
 (cd "$source" && "$COMPOSER_BIN" install --no-dev --optimize-autoloader --no-interaction --no-progress)
+rm "$source/.git"
 
 # Booting the console fills bootstrap/cache with the package and service
 # manifests, so a release whose bootstrap/cache is read-only never has to
