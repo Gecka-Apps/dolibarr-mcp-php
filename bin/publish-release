@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Publishes the draft release the Release workflow created for a tag, once
+# the zip built and signed here is proven to be the one GitHub built:
+#
+#   bin/publish-release [version]
+#
+# The version defaults to the one in VERSION. The script compares the
+# sha256 of dist/dolibarr-mcp-<version>.zip with the zip of the draft,
+# verifies the build attestation of that zip, adds the two signatures made
+# by bin/build-release to the draft and publishes it. A zip that differs
+# from the one GitHub built is never published.
+
+set -euo pipefail
+
+for tool in gh sha256sum; do
+    command -v "$tool" > /dev/null || { echo "publish-release: $tool is required" >&2; exit 1; }
+done
+
+root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+cd "$root"
+
+version=${1:-$(tr -d '[:space:]' < VERSION)}
+tag="v$version"
+archive="dist/dolibarr-mcp-$version.zip"
+repository=$(gh repo view --json nameWithOwner --jq .nameWithOwner)
+
+for file in "$archive" "$archive.ed25519.sig" "$archive.ml-dsa-87.sig"; do
+    [[ -s $file ]] || { echo "publish-release: $file is missing, build and sign the release first" >&2; exit 1; }
+done
+
+local_hash=$(sha256sum "$archive" | cut -c1-64)
+built_hash=$(gh release download "$tag" --pattern "$(basename "$archive").sha256" --output - | cut -c1-64)
+
+if [[ $local_hash != "$built_hash" ]]; then
+    echo "publish-release: $archive is not the zip GitHub built for $tag" >&2
+    echo "  here:   $local_hash" >&2
+    echo "  GitHub: $built_hash" >&2
+    exit 1
+fi
+
+echo "==> Same zip as the one GitHub built for $tag ($local_hash)"
+
+gh attestation verify "$archive" --repo "$repository" > /dev/null
+echo "==> Build attestation verified"
+
+gh release upload "$tag" "$archive.ed25519.sig" "$archive.ml-dsa-87.sig" --clobber
+gh release edit "$tag" --draft=false
+echo "==> $tag published"

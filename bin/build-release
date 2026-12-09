@@ -2,13 +2,18 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # Builds dist/dolibarr-mcp-<version>.zip, its .sha256 and, with the private
-# keys of bin/release-keys at hand, its two signatures, from the working
-# tree, uncommitted changes included and ignored files left out. Composer
-# and npm run in a staging copy under dist/, so the vendor/ and
-# node_modules/ folders of the working tree stay as they are.
+# keys of bin/release-keys at hand, its two signatures, from a commit:
 #
-# PHP_BIN, COMPOSER_BIN and NPM_BIN override the commands used, for
-# instance PHP_BIN=php8.4 COMPOSER_BIN=composer84 bin/build-release.
+#   bin/build-release [commit]
+#
+# The commit defaults to HEAD. Nothing of the working tree goes into the
+# zip, and every file in it carries the date of the commit and fixed
+# permissions, so that the same commit built with the same versions of PHP,
+# Composer, Node and npm gives the same zip, byte for byte.
+#
+# Composer and npm run in a staging copy under dist/. PHP_BIN, COMPOSER_BIN
+# and NPM_BIN override the commands used, for instance
+# PHP_BIN=php8.4 COMPOSER_BIN=composer84 bin/build-release.
 
 set -euo pipefail
 
@@ -23,7 +28,10 @@ done
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 cd "$root"
 
-version=$(tr -d '[:space:]' < VERSION)
+commit=$(git rev-parse --verify --quiet "${1:-HEAD}^{commit}") \
+    || { echo "build-release: ${1:-HEAD} is not a commit" >&2; exit 1; }
+epoch=$(git show -s --format=%ct "$commit")
+version=$(git show "$commit:VERSION" | tr -d '[:space:]')
 
 if [[ ! $version =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
     echo "build-release: VERSION holds '$version', not a version number" >&2
@@ -41,14 +49,12 @@ archive="$dist/$name.zip"
 rm -rf "$staging"
 mkdir -p "$source" "$release/database" "$release/resources" "$site/public"
 
-echo "==> Copying the working tree"
-git ls-files -z --cached --others --exclude-standard \
-    | while IFS= read -r -d '' file; do
-        # Tracked files deleted from the working tree are still listed.
-        if [[ -e $file || -L $file ]]; then printf '%s\0' "$file"; fi
-    done \
-    | tar --null --no-recursion -T - -cf - \
-    | tar -xf - -C "$source"
+echo "==> Exporting commit $commit"
+git archive "$commit" | tar -xf - -C "$source"
+
+if [[ -n $(git status --porcelain) ]]; then
+    echo "==> The working tree has changes that are not in this commit, and not in the zip" >&2
+fi
 
 echo "==> Installing PHP dependencies"
 (cd "$source" && "$COMPOSER_BIN" install --no-dev --optimize-autoloader --no-interaction --no-progress)
@@ -76,8 +82,8 @@ cp "$source"/{VERSION,composer.json,LICENSE} "$release/"
 
 cp -R "$source/public/." "$site/public/"
 rm -f "$site/public/hot"
-cp deploy/index.php "$site/public/index.php"
-cp deploy/htaccess "$site/.htaccess"
+cp "$source/deploy/index.php" "$site/public/index.php"
+cp "$source/deploy/htaccess" "$site/.htaccess"
 
 # The only build file without a hashed name: each release keeps its own, so
 # extracting a newer zip leaves the running release's assets resolvable.
@@ -117,10 +123,17 @@ printf "<?php return '%s';\n" "$version" > "$site/current.php"
 echo "==> Writing $archive"
 rm -f "$archive" "$archive.sha256"
 
+# A zip records the permissions and the modification time of each entry, the
+# time as local time: both are fixed, and the zone with them.
+find "$site" -type d -exec chmod 755 {} +
+find "$site" -type f -exec chmod 644 {} +
+find "$site" -exec touch -h -d "@$epoch" {} +
+
 # current.php goes last: extracting the zip over a running site switches to
 # the new release only once its files are all in place.
 (
     cd "$site"
+    export TZ=UTC
     find . -mindepth 1 ! -path ./current.php -print | sed 's|^\./||' | LC_ALL=C sort | zip -qX "$archive" -@
     zip -qX "$archive" current.php
 )
@@ -139,7 +152,7 @@ for algorithm in ed25519 ml-dsa-87; do
     fi
 
     openssl pkeyutl -sign -inkey "$keys/$algorithm.pem" -rawin -in "$archive" -out "$archive.$algorithm.sig"
-    openssl pkeyutl -verify -pubin -inkey "$root/app/Support/Release/keys/$algorithm.pem" -rawin -in "$archive" -sigfile "$archive.$algorithm.sig" > /dev/null \
+    openssl pkeyutl -verify -pubin -inkey "$release/app/Support/Release/keys/$algorithm.pem" -rawin -in "$archive" -sigfile "$archive.$algorithm.sig" > /dev/null \
         || { echo "build-release: $algorithm signature does not match app/Support/Release/keys/$algorithm.pem" >&2; exit 1; }
     signed+=("$algorithm")
 done
@@ -149,6 +162,7 @@ rm -rf "$staging"
 files=$(unzip -Z1 "$archive" | grep -cv '/$')
 size=$(stat -c %s "$archive" | numfmt --to=iec)
 echo "==> $archive ($size, $files files)"
+echo "==> Commit $commit, sha256 $(cut -c1-64 "$archive.sha256")"
 
 if [[ ${#signed[@]} -eq 2 ]]; then
     echo "==> Signed with ${signed[*]}"

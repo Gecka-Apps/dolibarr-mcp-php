@@ -1,0 +1,89 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Builds the release zip from the pushed tag and attests that it comes from
+# that commit. The zip is the one bin/build-release gives anyone from the
+# same commit, byte for byte, so its sha256 can be checked independently.
+# The release stays a draft until its signatures are added, which
+# bin/publish-release does from the machine holding the private keys.
+#
+# Run by hand, it builds the chosen branch and reports the sha256 without
+# creating a release.
+
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # bin/build-release gives the same zip only with the same versions.
+  PHP_VERSION: '8.4'
+  COMPOSER_VERSION: '2.11.3'
+  NODE_VERSION: '26.14.0'
+  NPM_VERSION: '11.21.3'
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          tools: composer:${{ env.COMPOSER_VERSION }}
+          coverage: none
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - run: npm install --global "npm@$NPM_VERSION"
+
+      - name: Check that the tag names the version
+        if: github.ref_type == 'tag'
+        run: test "$GITHUB_REF_NAME" = "v$(tr -d '[:space:]' < VERSION)"
+
+      - name: Build
+        id: build
+        run: |
+          bin/build-release
+          version=$(tr -d '[:space:]' < VERSION)
+          echo "zip=dist/dolibarr-mcp-$version.zip" >> "$GITHUB_OUTPUT"
+          {
+            echo "Commit \`$GITHUB_SHA\`"
+            echo
+            echo '```'
+            cat "dist/dolibarr-mcp-$version.zip.sha256"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: ${{ steps.build.outputs.zip }}
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: |
+            ${{ steps.build.outputs.zip }}
+            ${{ steps.build.outputs.zip }}.sha256
+          if-no-files-found: error
+
+      - name: Create the draft release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ZIP: ${{ steps.build.outputs.zip }}
+        run: gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "$GITHUB_REF_NAME" --generate-notes "$ZIP" "$ZIP.sha256"

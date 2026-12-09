@@ -232,9 +232,27 @@ A recorder creates the records it needs and deletes them afterwards, without rel
 
 ## Releases
 
-`bin/build-release` builds `dist/dolibarr-mcp-<version>.zip` and its `.sha256` file from the working tree, with the version read from `VERSION`. `PHP_BIN`, `COMPOSER_BIN` and `NPM_BIN` set the commands it runs.
+`bin/build-release [commit]` builds `dist/dolibarr-mcp-<version>.zip` and its `.sha256` file from a commit, `HEAD` by default, with the version read from `VERSION` in that commit. `PHP_BIN`, `COMPOSER_BIN` and `NPM_BIN` set the commands it runs.
 
 A deployed server migrates its database when the version of the code is higher than the one it last migrated to. A release that changes the schema therefore always carries a new version number.
+
+### Reproducible builds
+
+The zip depends on the commit alone. Nothing of the working tree enters it, and every entry carries the date of the commit and fixed permissions. The same commit built with the same versions of PHP, Composer, Node and npm gives the same zip, byte for byte, on any machine: anyone can check that a published zip holds the public source and nothing else by building its tag and comparing the sha256.
+
+The versions a release is built with are those of the `env` block of `.github/workflows/release.yml`.
+
+### Publication
+
+| Step | Where | Result |
+|---|---|---|
+| Push the tag `v<version>` | Developer | The `Release` workflow builds the zip from the tag, attests its provenance and creates a draft release holding the zip and its `.sha256` |
+| `bin/build-release` on the tag | Machine holding the private keys | The same zip, and its two signatures |
+| `bin/publish-release` | Same machine | Refuses a zip whose sha256 differs from the one GitHub built, verifies the attestation, adds the signatures to the draft and publishes it |
+
+A published release therefore carries three independent proofs: the attestation, that GitHub built the zip from the tagged commit; the reproducible build, that anyone can obtain the same zip from that commit; the signatures, that the holder of the release keys approved it.
+
+Run by hand from the Actions tab, the workflow builds a branch and reports the sha256 without creating a release.
 
 ### Signatures
 
