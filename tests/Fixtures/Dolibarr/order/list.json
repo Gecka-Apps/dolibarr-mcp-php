@@ -1,0 +1,38 @@
+[
+    {
+        "id": "1007",
+        "ref": "REF-0001",
+        "status": "-1",
+        "total_ht": "4971.43000000",
+        "total_ttc": "4971.43000000",
+        "socid": "1832",
+        "ref_client": null,
+        "billed": "0",
+        "date": 1796130000,
+        "delivery_date": ""
+    },
+    {
+        "id": "1006",
+        "ref": "REF-0002",
+        "status": "0",
+        "total_ht": "5951.35000000",
+        "total_ttc": "655.32000000",
+        "socid": "1832",
+        "ref_client": "REF_CLIENT-0001",
+        "billed": "0",
+        "date": 1796130000,
+        "delivery_date": 1796773008
+    },
+    {
+        "id": "1",
+        "ref": "REF-0003",
+        "status": "0",
+        "total_ht": "0.00000000",
+        "total_ttc": "0.00000000",
+        "socid": "17",
+        "ref_client": null,
+        "billed": "0",
+        "date": 1502802000,
+        "delivery_date": ""
+    }
+]

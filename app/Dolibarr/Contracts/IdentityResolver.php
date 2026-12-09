@@ -6,6 +6,7 @@ namespace App\Dolibarr\Contracts;
 
 use App\Dolibarr\Data\DolibarrIdentity;
 use App\Dolibarr\Exceptions\DolibarrApiException;
+use App\Dolibarr\Exceptions\IdentityForbiddenException;
 use App\Dolibarr\Exceptions\InvalidApiKeyException;
 
 /**
@@ -24,6 +25,7 @@ interface IdentityResolver
      * when the answer gates a login or a permission change.
      *
      * @throws InvalidApiKeyException when Dolibarr rejects the key or the user is disabled
+     * @throws IdentityForbiddenException when Dolibarr accepts the key but does not disclose its owner
      * @throws DolibarrApiException when Dolibarr cannot be reached or answers unexpectedly
      */
     public function resolve(string $apiKey, ?string $baseUrl = null, bool $fresh = false): DolibarrIdentity;

@@ -1,0 +1,62 @@
+[
+    {
+        "id": "1",
+        "fk_parent": 0,
+        "label": "Label 1",
+        "type": "4"
+    },
+    {
+        "id": "2",
+        "fk_parent": 0,
+        "label": "Label 1",
+        "type": "2"
+    },
+    {
+        "id": "3",
+        "fk_parent": 0,
+        "label": "Label 2",
+        "type": "2"
+    },
+    {
+        "id": "4",
+        "fk_parent": 0,
+        "label": "Label 3",
+        "type": "0"
+    },
+    {
+        "id": "5",
+        "fk_parent": 0,
+        "label": "Label 4",
+        "type": "0"
+    },
+    {
+        "id": "6",
+        "fk_parent": 0,
+        "label": "Label 5",
+        "type": "0"
+    },
+    {
+        "id": "7",
+        "fk_parent": 0,
+        "label": "Label 6",
+        "type": "0"
+    },
+    {
+        "id": "8",
+        "fk_parent": 0,
+        "label": "Label 7",
+        "type": "0"
+    },
+    {
+        "id": "9",
+        "fk_parent": 0,
+        "label": "Label 8",
+        "type": "0"
+    },
+    {
+        "id": "11",
+        "fk_parent": 0,
+        "label": "Label 9",
+        "type": "0"
+    }
+]

@@ -1,0 +1,44 @@
+[
+    {
+        "id": "6",
+        "code": "CB",
+        "type": "2",
+        "label": "Label 1",
+        "module": null
+    },
+    {
+        "id": "7",
+        "code": "CHQ",
+        "type": "2",
+        "label": "Label 2",
+        "module": null
+    },
+    {
+        "id": "4",
+        "code": "LIQ",
+        "type": "2",
+        "label": "Label 3",
+        "module": null
+    },
+    {
+        "id": "54",
+        "code": "PAY",
+        "type": "2",
+        "label": "Label 4",
+        "module": null
+    },
+    {
+        "id": "3",
+        "code": "PRE",
+        "type": "2",
+        "label": "Label 5",
+        "module": null
+    },
+    {
+        "id": "2",
+        "code": "VIR",
+        "type": "2",
+        "label": "Label 6",
+        "module": null
+    }
+]

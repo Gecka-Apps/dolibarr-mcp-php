@@ -13,12 +13,14 @@
 /.vscode
 /.zed
 /auth.json
+/dist
 /node_modules
 /public/build
 /public/fonts-manifest.dev.json
 /public/hot
 /public/storage
 /storage/*.key
+/storage/install-code.txt
 /storage/pail
 /vendor
 _ide_helper.php

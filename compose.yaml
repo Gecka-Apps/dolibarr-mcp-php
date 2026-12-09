@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# APP_KEY and APP_URL are read from the environment or from a .env file next
+# to this one. See the Docker section of README.md.
+
+services:
+    app:
+        build: .
+        restart: unless-stopped
+        environment:
+            APP_KEY: ${APP_KEY:?APP_KEY must be set}
+            APP_URL: ${APP_URL:?APP_URL must be set to the public https address}
+            TRUSTED_PROXIES: ${TRUSTED_PROXIES:-10.0.0.0/8 172.16.0.0/12 192.168.0.0/16}
+        ports:
+            - 127.0.0.1:${HTTP_PORT:-8080}:80
+        volumes:
+            - storage:/app/storage
+
+volumes:
+    storage:

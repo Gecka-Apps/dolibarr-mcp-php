@@ -1,0 +1,30 @@
+[
+    {
+        "id": "1",
+        "ref": "REF-0001",
+        "label": "Label 1",
+        "type": "1",
+        "currency_code": "XPF"
+    },
+    {
+        "id": "2",
+        "ref": "REF-0002",
+        "label": "Label 2",
+        "type": "2",
+        "currency_code": "XPF"
+    },
+    {
+        "id": "3",
+        "ref": "REF-0003",
+        "label": "Label 3",
+        "type": "1",
+        "currency_code": "XPF"
+    },
+    {
+        "id": "4",
+        "ref": "REF-0004",
+        "label": "Label 4",
+        "type": "2",
+        "currency_code": ""
+    }
+]

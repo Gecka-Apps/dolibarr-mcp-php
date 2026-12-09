@@ -1,0 +1,132 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Builds dist/dolibarr-mcp-<version>.zip and its .sha256 from the working
+# tree, uncommitted changes included and ignored files left out. Composer
+# and npm run in a staging copy under dist/, so the vendor/ and
+# node_modules/ folders of the working tree stay as they are.
+#
+# PHP_BIN, COMPOSER_BIN and NPM_BIN override the commands used, for
+# instance PHP_BIN=php8.4 COMPOSER_BIN=composer84 bin/build-release.
+
+set -euo pipefail
+
+PHP_BIN=${PHP_BIN:-php}
+COMPOSER_BIN=${COMPOSER_BIN:-composer}
+NPM_BIN=${NPM_BIN:-npm}
+
+for tool in git tar zip unzip sha256sum; do
+    command -v "$tool" > /dev/null || { echo "build-release: $tool is required" >&2; exit 1; }
+done
+
+root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+cd "$root"
+
+version=$(tr -d '[:space:]' < VERSION)
+
+if [[ ! $version =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
+    echo "build-release: VERSION holds '$version', not a version number" >&2
+    exit 1
+fi
+
+name="dolibarr-mcp-$version"
+dist="$root/dist"
+staging="$dist/staging"
+source="$staging/source"
+site="$staging/site"
+release="$site/releases/$version"
+archive="$dist/$name.zip"
+
+rm -rf "$staging"
+mkdir -p "$source" "$release/database" "$release/resources" "$site/public"
+
+echo "==> Copying the working tree"
+git ls-files -z --cached --others --exclude-standard \
+    | while IFS= read -r -d '' file; do
+        # Tracked files deleted from the working tree are still listed.
+        if [[ -e $file || -L $file ]]; then printf '%s\0' "$file"; fi
+    done \
+    | tar --null --no-recursion -T - -cf - \
+    | tar -xf - -C "$source"
+
+echo "==> Installing PHP dependencies"
+(cd "$source" && "$COMPOSER_BIN" install --no-dev --optimize-autoloader --no-interaction --no-progress)
+
+# Booting the console fills bootstrap/cache with the package and service
+# manifests, so a release whose bootstrap/cache is read-only never has to
+# write them.
+(cd "$source" && "$PHP_BIN" artisan --version > /dev/null)
+
+for manifest in packages.php services.php; do
+    if [[ ! -f $source/bootstrap/cache/$manifest ]]; then
+        echo "build-release: bootstrap/cache/$manifest was not generated" >&2
+        exit 1
+    fi
+done
+
+echo "==> Building the interface"
+(cd "$source" && "$NPM_BIN" ci --no-fund && "$NPM_BIN" run build)
+
+echo "==> Assembling release $version"
+cp -R "$source"/{app,bootstrap,config,lang,routes,vendor} "$release/"
+cp -R "$source/database/migrations" "$release/database/"
+cp -R "$source/resources/views" "$release/resources/"
+cp "$source"/{VERSION,composer.json,LICENSE} "$release/"
+
+cp -R "$source/public/." "$site/public/"
+rm -f "$site/public/hot"
+cp deploy/index.php "$site/public/index.php"
+cp deploy/htaccess "$site/.htaccess"
+
+# The only build file without a hashed name: each release keeps its own, so
+# extracting a newer zip leaves the running release's assets resolvable.
+mv "$site/public/build/manifest.json" "$site/public/build/manifest-$version.json"
+
+echo "==> Writing the checksums"
+
+# Read by App\Support\Release\IntegrityCheck before the release first runs.
+# Lists the files of this release that must stay as shipped, relative to the
+# site root. The .htaccess files, robots.txt and favicon.ico belong to the
+# host and the site owner, and current.php changes with every release.
+checksums="releases/$version/checksums.txt"
+(
+    cd "$site"
+    mapfile -d '' files < <(
+        find -L "releases/$version" public -type f \
+            ! -path public/.htaccess ! -path public/robots.txt ! -path public/favicon.ico -print0 \
+            | LC_ALL=C sort -z
+    )
+
+    {
+        echo "${#files[@]}"
+        paste <(printf '%s\0' "${files[@]}" | xargs -0 sha256sum | cut -c1-64) \
+            <(printf '%s\0' "${files[@]}" | xargs -0 stat -L -c %s) \
+            <(printf '%s\n' "${files[@]}")
+    } > "$checksums"
+
+    # sha256sum escapes some file names, which would shift the columns.
+    if [[ $(grep -cE $'^[0-9a-f]{64}\t[0-9]+\t.' "$checksums") -ne ${#files[@]} ]]; then
+        echo "build-release: $checksums holds malformed lines" >&2
+        exit 1
+    fi
+)
+
+printf "<?php return '%s';\n" "$version" > "$site/current.php"
+
+echo "==> Writing $archive"
+rm -f "$archive" "$archive.sha256"
+
+# current.php goes last: extracting the zip over a running site switches to
+# the new release only once its files are all in place.
+(
+    cd "$site"
+    find . -mindepth 1 ! -path ./current.php -print | sed 's|^\./||' | LC_ALL=C sort | zip -qX "$archive" -@
+    zip -qX "$archive" current.php
+)
+(cd "$dist" && sha256sum "$name.zip" > "$name.zip.sha256")
+
+rm -rf "$staging"
+
+files=$(unzip -Z1 "$archive" | grep -cv '/$')
+size=$(stat -c %s "$archive" | numfmt --to=iec)
+echo "==> $archive ($size, $files files)"

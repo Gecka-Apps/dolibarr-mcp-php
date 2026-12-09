@@ -1,0 +1,15 @@
+# Used when the web server's document root is the folder the zip was
+# extracted to rather than its public/ folder. Every request is served from
+# public/, so .env, storage/ and releases/ are never reachable.
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    RewriteRule ^public/ - [L]
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# Without mod_rewrite nothing would keep .env and the database private.
+<IfModule !mod_rewrite.c>
+    Require all denied
+</IfModule>

@@ -1,5 +1,7 @@
 <?php
 
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 

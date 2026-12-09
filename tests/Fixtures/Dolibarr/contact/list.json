@@ -1,0 +1,35 @@
+[
+    {
+        "id": "1",
+        "statut": "1",
+        "lastname": "Lastname 1",
+        "firstname": "",
+        "poste": "Poste 1",
+        "socid": "1",
+        "email": "contact1@example.test",
+        "phone_pro": "+687000001",
+        "phone_mobile": "+687000001"
+    },
+    {
+        "id": "2",
+        "statut": "1",
+        "lastname": "Lastname 2",
+        "firstname": "",
+        "poste": "Poste 2",
+        "socid": "4",
+        "email": "contact2@example.test",
+        "phone_pro": "",
+        "phone_mobile": ""
+    },
+    {
+        "id": "3",
+        "statut": "1",
+        "lastname": "Lastname 3",
+        "firstname": "Firstname 1",
+        "poste": "Poste 3",
+        "socid": "4",
+        "email": "contact3@example.test",
+        "phone_pro": "",
+        "phone_mobile": ""
+    }
+]

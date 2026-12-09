@@ -1,0 +1,17 @@
+[
+    {
+        "id": "4",
+        "fk_parent": 0,
+        "label": "Label 3",
+        "description": "",
+        "color": "",
+        "position": "0",
+        "socid": 0,
+        "ref_ext": null,
+        "visible": 0,
+        "type": "0",
+        "entity": 1,
+        "array_options": [],
+        "multilangs": []
+    }
+]

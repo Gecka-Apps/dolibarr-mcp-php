@@ -1,0 +1,44 @@
+[
+    {
+        "id": "14522",
+        "fk_project": null,
+        "code": "AC_PROPAL_CLOSE_SIGNED",
+        "label": "Label 4",
+        "datep": 1796168208,
+        "percentage": "-1",
+        "userownerid": "6",
+        "socid": "162",
+        "elementid": "500",
+        "elementtype": "Elementtype 2",
+        "email_to": null,
+        "email_subject": null
+    },
+    {
+        "id": "14521",
+        "fk_project": null,
+        "code": "AC_PROPAL_VALIDATE",
+        "label": "Label 5",
+        "datep": 1796168208,
+        "percentage": "-1",
+        "userownerid": "6",
+        "socid": "162",
+        "elementid": "500",
+        "elementtype": "Elementtype 2",
+        "email_to": null,
+        "email_subject": null
+    },
+    {
+        "id": "14520",
+        "fk_project": "685",
+        "code": "AC_PROJECT_DELETE",
+        "label": "Label 6",
+        "datep": 1796168207,
+        "percentage": "-1",
+        "userownerid": "6",
+        "socid": "1",
+        "elementid": null,
+        "elementtype": null,
+        "email_to": null,
+        "email_subject": null
+    }
+]

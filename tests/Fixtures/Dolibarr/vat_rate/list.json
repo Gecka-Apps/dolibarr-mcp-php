@@ -1,0 +1,67 @@
+[
+    {
+        "rowid": "2498",
+        "code": "",
+        "type_vat": "0",
+        "active": "1",
+        "fk_pays": "165",
+        "taux": "0",
+        "localtax1": "0",
+        "localtax2": "0",
+        "localtax1_type": "0",
+        "localtax2_type": "0",
+        "note": "Note 1"
+    },
+    {
+        "rowid": "2499",
+        "code": "",
+        "type_vat": "0",
+        "active": "1",
+        "fk_pays": "165",
+        "taux": "3",
+        "localtax1": "0",
+        "localtax2": "0",
+        "localtax1_type": "0",
+        "localtax2_type": "0",
+        "note": "Note 2"
+    },
+    {
+        "rowid": "2500",
+        "code": "",
+        "type_vat": "0",
+        "active": "1",
+        "fk_pays": "165",
+        "taux": "6",
+        "localtax1": "0",
+        "localtax2": "0",
+        "localtax1_type": "0",
+        "localtax2_type": "0",
+        "note": "Note 3"
+    },
+    {
+        "rowid": "2501",
+        "code": "",
+        "type_vat": "0",
+        "active": "1",
+        "fk_pays": "165",
+        "taux": "11",
+        "localtax1": "0",
+        "localtax2": "0",
+        "localtax1_type": "0",
+        "localtax2_type": "0",
+        "note": "Note 4"
+    },
+    {
+        "rowid": "2502",
+        "code": "",
+        "type_vat": "0",
+        "active": "1",
+        "fk_pays": "165",
+        "taux": "22",
+        "localtax1": "0",
+        "localtax2": "0",
+        "localtax1_type": "0",
+        "localtax2_type": "0",
+        "note": "Note 5"
+    }
+]

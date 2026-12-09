@@ -1,0 +1,24 @@
+[
+    {
+        "id": "685",
+        "ref": "REF-0001",
+        "status": "0",
+        "title": "Title 1",
+        "date_start": 1796043600,
+        "date_end": "",
+        "socid": "1",
+        "public": "0",
+        "budget_amount": null
+    },
+    {
+        "id": "684",
+        "ref": "REF-0002",
+        "status": "0",
+        "title": "Title 2",
+        "date_start": 1796043600,
+        "date_end": "",
+        "socid": "1",
+        "public": "1",
+        "budget_amount": null
+    }
+]

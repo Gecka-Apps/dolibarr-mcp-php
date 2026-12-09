@@ -17,6 +17,8 @@ class Settings
 {
     public const DOLIBARR_URL = 'dolibarr_url';
 
+    public const DOLIBARR_TIMEZONE = 'dolibarr_timezone';
+
     public const DB_HOST = 'db_host';
 
     public const DB_PORT = 'db_port';
@@ -69,6 +71,15 @@ class Settings
     public function dolibarrUrl(): ?string
     {
         return $this->get(self::DOLIBARR_URL);
+    }
+
+    /**
+     * PHP time zone of the Dolibarr server, such as Pacific/Noumea. Null
+     * while the administrator has not chosen one.
+     */
+    public function dolibarrTimezone(): ?string
+    {
+        return $this->get(self::DOLIBARR_TIMEZONE);
     }
 
     /**

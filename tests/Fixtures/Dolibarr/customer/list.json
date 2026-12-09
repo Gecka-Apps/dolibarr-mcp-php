@@ -1,0 +1,44 @@
+[
+    {
+        "id": "141",
+        "status": "1",
+        "country_code": "NC",
+        "name": "Name 1",
+        "name_alias": "",
+        "phone": "+687000001",
+        "email": "contact1@example.test",
+        "client": "1",
+        "fournisseur": "0",
+        "code_client": "CODE_CLIENT-0001",
+        "zip": "98001",
+        "town": "Town 1"
+    },
+    {
+        "id": "138",
+        "status": "1",
+        "country_code": "NC",
+        "name": "Name 2",
+        "name_alias": "",
+        "phone": null,
+        "email": "contact2@example.test",
+        "client": "1",
+        "fournisseur": "0",
+        "code_client": "CODE_CLIENT-0002",
+        "zip": "98002",
+        "town": "Town 2"
+    },
+    {
+        "id": "137",
+        "status": "1",
+        "country_code": "NC",
+        "name": "Name 3",
+        "name_alias": "",
+        "phone": null,
+        "email": "contact2@example.test",
+        "client": "1",
+        "fournisseur": "0",
+        "code_client": "CODE_CLIENT-0003",
+        "zip": "98003",
+        "town": "Town 3"
+    }
+]

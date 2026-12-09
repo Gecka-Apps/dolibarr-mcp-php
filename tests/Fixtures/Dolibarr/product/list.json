@@ -1,0 +1,41 @@
+[
+    {
+        "id": "1562",
+        "ref": "REF-0001",
+        "status": "1",
+        "label": "Label 1",
+        "type": "1",
+        "price": "5384.92000000",
+        "price_ttc": "5384.92000000",
+        "tva_tx": "0.000",
+        "stock_reel": null,
+        "status_buy": "0",
+        "barcode": null
+    },
+    {
+        "id": "1561",
+        "ref": "REF-0002",
+        "status": "1",
+        "label": "Label 2",
+        "type": "1",
+        "price": "5384.92000000",
+        "price_ttc": "5384.92000000",
+        "tva_tx": "0.000",
+        "stock_reel": null,
+        "status_buy": "0",
+        "barcode": null
+    },
+    {
+        "id": "1558",
+        "ref": "REF-0003",
+        "status": "1",
+        "label": "Label 3",
+        "type": "1",
+        "price": "5384.92000000",
+        "price_ttc": "5384.92000000",
+        "tva_tx": "0.000",
+        "stock_reel": null,
+        "status_buy": "0",
+        "barcode": null
+    }
+]

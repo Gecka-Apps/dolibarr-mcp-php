@@ -1,0 +1,38 @@
+[
+    {
+        "id": "37008",
+        "ref": "REF-0001",
+        "status": "0",
+        "total_ht": "244.16000000",
+        "total_tva": "0.00000000",
+        "total_ttc": "244.16000000",
+        "socid": "1",
+        "paye": "0",
+        "date": 1796043600,
+        "date_lim_reglement": 1796130000
+    },
+    {
+        "id": "37007",
+        "ref": "REF-0002",
+        "status": "0",
+        "total_ht": "0.00000000",
+        "total_tva": "0.00000000",
+        "total_ttc": "0.00000000",
+        "socid": "1",
+        "paye": "0",
+        "date": 1796043600,
+        "date_lim_reglement": 1796043600
+    },
+    {
+        "id": "37006",
+        "ref": "REF-0003",
+        "status": "0",
+        "total_ht": "0.00000000",
+        "total_tva": "0.00000000",
+        "total_ttc": "0.00000000",
+        "socid": "1",
+        "paye": "0",
+        "date": 1796043600,
+        "date_lim_reglement": 1796043600
+    }
+]

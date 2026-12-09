@@ -17,8 +17,11 @@ enum ToolCategory: string
     /** Reads through the Dolibarr REST API. */
     case Read = 'read';
 
-    /** Creates, updates or deletes through the Dolibarr REST API. */
+    /** Creates or updates through the Dolibarr REST API. */
     case Write = 'write';
+
+    /** Deletes through the Dolibarr REST API, which cannot be undone. */
+    case Delete = 'delete';
 
     /** Reads the Dolibarr database directly (sales analytics, stock). */
     case Sql = 'sql';

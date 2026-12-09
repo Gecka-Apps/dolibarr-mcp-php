@@ -27,6 +27,18 @@ interface DolibarrClient
     public function get(string $path, array $query = []): mixed;
 
     /**
+     * GET a list endpoint. Dolibarr list endpoints answer 404 when nothing
+     * matches: that answer, like a body that is not an array, gives an
+     * empty array.
+     *
+     * @param  array<string, scalar|null>  $query
+     * @return array<mixed>
+     *
+     * @throws DolibarrApiException on any other failure
+     */
+    public function list(string $path, array $query = []): array;
+
+    /**
      * @param  array<string, mixed>  $payload
      *
      * @throws DolibarrApiException

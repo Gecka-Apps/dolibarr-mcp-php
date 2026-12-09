@@ -1,0 +1,44 @@
+[
+    {
+        "id": "90",
+        "total_ht": "4126.40000000",
+        "total_ttc": "4126.40000000",
+        "title": "Title 1",
+        "socid": "62",
+        "date_last_gen": "",
+        "date_when": 1808744400,
+        "nb_gen_done": "0",
+        "nb_gen_max": "12",
+        "frequency": "2",
+        "unit_frequency": "Unit frequency 1",
+        "suspended": "0"
+    },
+    {
+        "id": "89",
+        "total_ht": "8256.47000000",
+        "total_ttc": "8256.47000000",
+        "title": "Title 2",
+        "socid": "115",
+        "date_last_gen": "",
+        "date_when": "",
+        "nb_gen_done": "0",
+        "nb_gen_max": "12",
+        "frequency": "0",
+        "unit_frequency": "Unit frequency 1",
+        "suspended": "0"
+    },
+    {
+        "id": "88",
+        "total_ht": "5067.82000000",
+        "total_ttc": "5067.82000000",
+        "title": "Title 3",
+        "socid": "36",
+        "date_last_gen": 1775435403,
+        "date_when": 1806930000,
+        "nb_gen_done": "1",
+        "nb_gen_max": "12",
+        "frequency": "1",
+        "unit_frequency": "Unit frequency 1",
+        "suspended": "0"
+    }
+]
