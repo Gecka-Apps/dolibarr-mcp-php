@@ -21,8 +21,8 @@ use Laravel\Mcp\Server\Attributes\Name;
  * from a fixed list: the status stays out (validating, closing and
  * reopening have their own workflow), the opportunity status too (its
  * dictionary cannot be read through the API, so an ID cannot be checked),
- * and the third party, which Dolibarr up to 24 lets anyone move to a third
- * party they may not see.
+ * and the third party, which Dolibarr 20 to 24.0.4 lets anyone move to a
+ * third party they may not see.
  *
  * @author Laurent Dinclaux <laurent@gecka.nc>
  * @copyright Gecka <contact@gecka.nc>

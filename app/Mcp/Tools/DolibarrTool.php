@@ -55,7 +55,8 @@ abstract class DolibarrTool extends Tool
 
     /**
      * Largest page number of list tools. Dolibarr multiplies the page by
-     * the limit, and an overflowing product brings back the first page.
+     * the limit, and an overflowing product brings back the first page or
+     * an SQL error, depending on the values.
      */
     protected const MAX_PAGE = 1_000_000;
 
@@ -335,7 +336,7 @@ abstract class DolibarrTool extends Tool
     /**
      * "sqlfilters" criterion on the third party column.
      *
-     * Up to Dolibarr 24, the thirdparty_ids parameter of the document lists
+     * Up to Dolibarr 24.0.3, the thirdparty_ids parameter of the document lists
      * lifts the restriction of a user who sees only the third parties they
      * are sales representative of, while this criterion stays bounded by it.
      */

@@ -26,8 +26,8 @@ use Laravel\Mcp\Server\Attributes\Name;
  * tokens, while the person can open the link with their own Dolibarr
  * session.
  *
- * Dolibarr requires the right to create proposals to build one, and checks
- * no third party restriction for internal users: the proposal is read
+ * Dolibarr requires the right to create proposals to build one, and up to
+ * 24.0.3 checks no third party restriction for internal users: the proposal is read
  * first, through the proposals API that does. The endpoint finds the
  * proposal from the file name, REF/REF.pdf.
  *

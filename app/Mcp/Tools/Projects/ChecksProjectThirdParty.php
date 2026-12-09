@@ -12,9 +12,10 @@ use Laravel\Mcp\Response;
  * Keeps a caller restricted to their own third parties away from the
  * projects of the other third parties.
  *
- * The projects list applies that restriction, but up to 24 the endpoints
- * of one project (detail, update, deletion, contacts) only check the
- * project rights, so they serve any project to such a caller. For one,
+ * The projects list applies that restriction, but from 20 to 24.0.4 the
+ * endpoints of one project (detail, update, deletion, contacts) check only
+ * the project rights and private project visibility, so they serve any
+ * project to such a caller. For one,
  * the third party of the project is read first: Dolibarr answers it only
  * when the caller may see it. A project without third party stays
  * reachable.

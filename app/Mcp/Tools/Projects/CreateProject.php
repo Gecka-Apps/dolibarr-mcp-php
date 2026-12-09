@@ -18,7 +18,7 @@ use Laravel\Mcp\Server\Attributes\Name;
  * Creates a draft project.
  *
  * The status is not part of the payload: a project is validated through
- * its own workflow, not by writing its status. Dolibarr up to 24 does not
+ * its own workflow, not by writing its status. Dolibarr 20 to 24.0.4 does not
  * check that the creator may see the third party of the project, so for
  * a caller restricted to their own third parties the tool reads it first.
  *

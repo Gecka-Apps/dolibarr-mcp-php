@@ -88,10 +88,10 @@ trait WorksOnDocuments
      * Rank that puts a new line after the lines of a document.
      *
      * Dolibarr moves down the lines from the rank of a new line when that
-     * rank does not exceed their number. Lines created with their document
-     * through the API all sit at rank 0, which defeats both a rank left out
-     * and Dolibarr's own "after the last one". The rank is past both the
-     * number of lines and their highest rank.
+     * rank does not exceed their number. Up to 23.0.3, lines created with
+     * their document through the API without a rank all sit at rank 0,
+     * which defeats both a rank left out and Dolibarr's own "after the last
+     * one". The rank is past both the number of lines and their highest rank.
      *
      * @param  array<string, mixed>  $document
      */
@@ -107,10 +107,11 @@ trait WorksOnDocuments
      * Lines sent with a new document, each with the rank that keeps the
      * order given.
      *
-     * Without a rank the lines all get rank 0, sorted in no defined order.
-     * While inserting them, Dolibarr counts the lines given plus those
-     * already inserted, and moves down the inserted ones when a new rank
-     * is within that count: ranks n + 1 to 2n for n lines escape it.
+     * Without a rank the lines all get rank 0 up to 23.0.3, sorted in no
+     * defined order. While inserting them, Dolibarr counts the lines given
+     * plus those already inserted, and moves down the inserted ones when a
+     * new rank is within that count (invoices up to 24.0.2, proposals and
+     * supplier orders up to 24.0.4): ranks n + 1 to 2n for n lines escape it.
      *
      * @param  list<array<string, mixed>>  $lines
      * @return list<array<string, mixed>>

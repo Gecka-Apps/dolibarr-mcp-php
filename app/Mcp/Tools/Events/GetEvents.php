@@ -18,7 +18,7 @@ use Laravel\Mcp\Server\Attributes\Name;
  * Pages through the agenda events, most recent first, optionally those of
  * one record or of one event code.
  *
- * Dolibarr up to 24 lists the events of every user to someone allowed to
+ * Dolibarr up to 24.0.1 lists the events of every user to someone allowed to
  * read only their own, so a caller without the right to read all events
  * gets the events they own and nothing else.
  *

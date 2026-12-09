@@ -117,7 +117,7 @@ class Invoice extends EntityDefinition
     /**
      * {@inheritDoc}
      *
-     * Dolibarr 23 and older ignore any other value and return every
+     * Dolibarr up to 24.0.4 ignores any other value and returns every
      * invoice.
      */
     public function statuses(): array

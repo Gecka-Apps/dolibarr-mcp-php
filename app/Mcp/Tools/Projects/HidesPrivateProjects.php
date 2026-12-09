@@ -11,7 +11,7 @@ use App\Mcp\McpContext;
  * Keeps out of a project list the private projects the caller may not
  * see.
  *
- * Dolibarr up to 24 lists every project to anyone allowed to read
+ * Dolibarr up to 24.0.2 lists every project to anyone allowed to read
  * projects, while its interface shows a private project only to the
  * contacts of that project and to users allowed to read all projects. The
  * detail endpoint does apply that rule, so each private project of a page

@@ -16,9 +16,9 @@ use Laravel\Mcp\Server\Attributes\Name;
 /**
  * Creates a draft customer order from a signed commercial proposal.
  *
- * The conversion lives on the orders API, which checks neither the status
- * of the proposal nor that the caller may see it: the proposal is read
- * first, through the proposals API that does.
+ * The conversion lives on the orders API, which never checks the status
+ * of the proposal, nor up to 24.0.1 that the caller may see it: the
+ * proposal is read first, through the proposals API that does.
  *
  * @author Laurent Dinclaux <laurent@gecka.nc>
  * @copyright Gecka <contact@gecka.nc>

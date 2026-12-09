@@ -57,8 +57,8 @@ class DeleteProductPurchasePrice extends DolibarrTool
     /**
      * Find the price among those of the product, then delete it.
      *
-     * Dolibarr deletes the price row of any id given through any product,
-     * so the tool checks the product owns it.
+     * Dolibarr up to 24.0.1 deletes the price row of any id given through
+     * any product, so the tool checks the product owns it.
      */
     protected function run(Request $request, McpContext $context): Response
     {

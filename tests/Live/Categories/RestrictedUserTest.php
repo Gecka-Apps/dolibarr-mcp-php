@@ -20,7 +20,8 @@ uses(InteractsWithLiveDolibarr::class, DeletesLiveRecords::class);
 
 // A user without the right to see every third party links categories and
 // adds supplier prices only for the third parties Dolibarr shows them,
-// which Dolibarr itself does not check on those endpoints up to 24.
+// which Dolibarr itself does not check for category links up to 24.0.1
+// nor for supplier prices up to 24.0.4.
 beforeEach(function () {
     $this->connectToLiveDolibarr();
 
@@ -72,8 +73,8 @@ it('runs as a user restricted to their own third parties, holding the rights the
         ->and(DolibarrServer::tools()->names())->toContain('link_category', 'unlink_category', 'add_product_purchase_price');
 });
 
-it('shows Dolibarr lets that user tag a third party hidden from them before 24.0.4', function () {
-    if (app(McpContext::class)->version->atLeast('24.0.4')) {
+it('shows Dolibarr lets that user tag a third party hidden from them before 24.0.2', function () {
+    if (app(McpContext::class)->version->atLeast('24.0.2')) {
         expect(fn() => $this->restrictedClient->post("categories/{$this->category}/objects/customer/{$this->otherThirdparty}"))
             ->toThrow(DolibarrApiException::class, 'not allowed for login');
 

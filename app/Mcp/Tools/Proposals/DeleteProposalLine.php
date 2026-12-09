@@ -18,7 +18,8 @@ use Laravel\Mcp\Server\Attributes\Name;
  * Deletes one line of a draft commercial proposal.
  *
  * The line is looked up in the proposal first: Dolibarr refuses a line of
- * another proposal, but leaves its transaction open when it does.
+ * another proposal, but up to 24.0.1 leaves its transaction open when it
+ * does.
  *
  * @author Laurent Dinclaux <laurent@gecka.nc>
  * @copyright Gecka <contact@gecka.nc>

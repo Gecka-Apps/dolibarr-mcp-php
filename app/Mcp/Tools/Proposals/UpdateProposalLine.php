@@ -18,8 +18,8 @@ use Laravel\Mcp\Server\Attributes\Name;
  * Updates one line of a draft commercial proposal.
  *
  * The line is read from the proposal, which also proves it belongs to it:
- * Dolibarr updates any proposal line by its id, whatever proposal is named
- * in the path. Every field of the current line is sent back with the
+ * Dolibarr up to 24.0.1 updates any proposal line by its id, whatever
+ * proposal is named in the path. Every field of the current line is sent back with the
  * changes, so nothing falls to a default: for a field it is not given,
  * the API takes the price of the line as its currency price, and the VAT
  * rate alone drops the VAT code.

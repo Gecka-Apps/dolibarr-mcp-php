@@ -16,10 +16,10 @@ use Laravel\Mcp\Response;
  * it, on categories/{id}/objects/{type}/{object_id}.
  *
  * Dolibarr checks the category read right and the write right of the
- * module of the object, never the category write right. It neither checks
- * that the category is of the type of the object nor, up to 24, that a
- * user restricted to their own third parties may see the object: the
- * tools do both.
+ * module of the object, never the category write right. It checks neither
+ * that the category is of the type of the object up to 24.0.2 nor, up to
+ * 24.0.1, that a user restricted to their own third parties may see the
+ * object: the tools do both.
  *
  * @author Laurent Dinclaux <laurent@gecka.nc>
  * @copyright Gecka <contact@gecka.nc>
