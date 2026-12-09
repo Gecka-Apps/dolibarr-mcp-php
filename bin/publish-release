@@ -8,7 +8,7 @@
 #
 # The version defaults to the one in VERSION. The script compares the
 # sha256 of dist/dolibarr-mcp-<version>.zip with the zip of the draft,
-# verifies the build attestation of that zip, adds the two signatures made
+# checks the build attestation of that zip, adds the two signatures made
 # by bin/build-release to the draft and publishes it. A zip that differs
 # from the one GitHub built is never published.
 
@@ -42,8 +42,17 @@ fi
 
 echo "==> Same zip as the one GitHub built for $tag ($local_hash)"
 
-gh attestation verify "$archive" --repo "$repository" > /dev/null
-echo "==> Build attestation verified"
+# gh verifies the attestation itself from 2.49 on. An older one can only
+# tell that the repository holds an attestation for this zip.
+if gh attestation --help > /dev/null 2>&1; then
+    gh attestation verify "$archive" --repo "$repository" > /dev/null
+    echo "==> Build attestation verified"
+elif [[ $(gh api "repos/$repository/attestations/sha256:$local_hash" --jq '.attestations | length') -gt 0 ]]; then
+    echo "==> Build attestation found (this gh is too old to verify it)"
+else
+    echo "publish-release: GitHub holds no build attestation for $archive" >&2
+    exit 1
+fi
 
 gh release upload "$tag" "$archive.ed25519.sig" "$archive.ml-dsa-87.sig" --clobber
 gh release edit "$tag" --draft=false
