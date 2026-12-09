@@ -32,7 +32,8 @@ const now = ref(Date.now());
 let ticker = null;
 
 function startCooldown(seconds) {
-    lockedUntil.value = Date.now() + seconds * 1000;
+    now.value = Date.now();
+    lockedUntil.value = now.value + seconds * 1000;
     clearInterval(ticker);
     ticker = setInterval(() => {
         now.value = Date.now();
@@ -80,7 +81,6 @@ async function submit() {
             };
         } else if (error.status === 429) {
             if (error.retryAfter) {
-                now.value = Date.now();
                 startCooldown(error.retryAfter);
                 failure.value = { type: 'warning', key: 'login.tooMany' };
             } else {
