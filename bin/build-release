@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
-# Builds dist/dolibarr-mcp-<version>.zip and its .sha256 from the working
+# Builds dist/dolibarr-mcp-<version>.zip, its .sha256 and, with the private
+# keys of bin/release-keys at hand, its two signatures, from the working
 # tree, uncommitted changes included and ignored files left out. Composer
 # and npm run in a staging copy under dist/, so the vendor/ and
 # node_modules/ folders of the working tree stay as they are.
@@ -125,8 +126,32 @@ rm -f "$archive" "$archive.sha256"
 )
 (cd "$dist" && sha256sum "$name.zip" > "$name.zip.sha256")
 
+# One signature of the zip per algorithm, each checked against the public key
+# the release ships, which is the one an installed server verifies with.
+keys=${RELEASE_KEYS:-${XDG_CONFIG_HOME:-$HOME/.config}/dolibarr-mcp/release-keys}
+signed=()
+
+for algorithm in ed25519 ml-dsa-87; do
+    rm -f "$archive.$algorithm.sig"
+
+    if [[ ! -e $keys/$algorithm.pem ]]; then
+        continue
+    fi
+
+    openssl pkeyutl -sign -inkey "$keys/$algorithm.pem" -rawin -in "$archive" -out "$archive.$algorithm.sig"
+    openssl pkeyutl -verify -pubin -inkey "$root/app/Support/Release/keys/$algorithm.pem" -rawin -in "$archive" -sigfile "$archive.$algorithm.sig" > /dev/null \
+        || { echo "build-release: $algorithm signature does not match app/Support/Release/keys/$algorithm.pem" >&2; exit 1; }
+    signed+=("$algorithm")
+done
+
 rm -rf "$staging"
 
 files=$(unzip -Z1 "$archive" | grep -cv '/$')
 size=$(stat -c %s "$archive" | numfmt --to=iec)
 echo "==> $archive ($size, $files files)"
+
+if [[ ${#signed[@]} -eq 2 ]]; then
+    echo "==> Signed with ${signed[*]}"
+else
+    echo "==> NOT SIGNED: both keys are needed in $keys, see bin/release-keys" >&2
+fi

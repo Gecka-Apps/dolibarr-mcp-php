@@ -65,7 +65,10 @@ async function mountSettings(settings) {
         data: path === 'timezones' ? ZONES : settings,
     }));
     const wrapper = mount(SettingsView, {
-        global: { ...plugins(pinia), stubs: { ConfirmDialog: ConfirmDialogStub } },
+        global: {
+            ...plugins(pinia),
+            stubs: { ConfirmDialog: ConfirmDialogStub, UpdateCard: true },
+        },
         attachTo: document.body,
     });
     await flushPromises();
@@ -102,6 +105,15 @@ describe('SettingsView', () => {
         wrapper = await mountSettings(configured);
 
         expect(wrapper.find('[data-test="endpoint"]').text()).toBe(`${window.location.origin}/mcp`);
+    });
+
+    it('shows the version card next to the MCP endpoint, outside the settings form', async () => {
+        wrapper = await mountSettings(configured);
+        const aside = wrapper.find('.settings-grid__aside');
+
+        expect(aside.find('[data-test="endpoint"]').exists()).toBe(true);
+        expect(aside.findComponent({ name: 'UpdateCard' }).exists()).toBe(true);
+        expect(wrapper.find('form').findComponent({ name: 'UpdateCard' }).exists()).toBe(false);
     });
 
     it('keeps the stored password and sends unset fields as null', async () => {

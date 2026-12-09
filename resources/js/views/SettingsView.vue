@@ -24,6 +24,7 @@ import ApiKeyField from '@/components/ApiKeyField.vue';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import ConnectClaudeCard from '@/components/ConnectClaudeCard.vue';
 import TimeZoneField from '@/components/TimeZoneField.vue';
+import UpdateCard from '@/components/UpdateCard.vue';
 
 const DB_DEFAULTS = {
     host: 'localhost',
@@ -313,7 +314,10 @@ async function removeDatabase() {
         </v-alert>
 
         <div class="settings-grid">
-            <ConnectClaudeCard class="settings-grid__aside" />
+            <div class="settings-grid__aside">
+                <ConnectClaudeCard />
+                <UpdateCard />
+            </div>
 
             <div v-if="store.loading && !stored" class="app-surface pa-6 settings-grid__main">
                 <v-skeleton-loader type="article, paragraph" />
@@ -589,6 +593,8 @@ async function removeDatabase() {
 
 .settings-grid__aside {
     grid-area: aside;
+    display: grid;
+    gap: 1.25rem;
     position: sticky;
     top: calc(var(--v-layout-top, 64px) + 1.5rem);
 }
@@ -670,6 +676,13 @@ async function removeDatabase() {
         grid-template-areas: 'aside' 'main';
     }
 
+    .settings-grid__aside {
+        position: static;
+    }
+}
+
+/* The two cards of the aside would not fit a short viewport while stuck. */
+@media (max-height: 47.98rem) {
     .settings-grid__aside {
         position: static;
     }

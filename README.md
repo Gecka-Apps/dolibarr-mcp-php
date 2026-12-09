@@ -10,7 +10,7 @@ An MCP server for Dolibarr, with an administration interface, that runs on ordin
 
 ## Installation
 
-1. Download `dolibarr-mcp-<version>.zip` and check it against the `.sha256` file published next to it.
+1. Download `dolibarr-mcp-<version>.zip` and check it against the `.sha256` file published next to it. The two `.sig` files next to it are signatures of the zip, which `openssl pkeyutl -verify -pubin -inkey ed25519.pem -rawin -in dolibarr-mcp-<version>.zip -sigfile dolibarr-mcp-<version>.zip.ed25519.sig` checks against the public keys in `app/Support/Release/keys/` of this repository (`ml-dsa-87.pem` for the other one, with OpenSSL 3.5 or later).
 2. Extract the zip into the folder that will hold the site. The web server must be able to write to that folder.
 3. Point the domain's document root at the `public/` folder. If the hosting panel does not allow that, point it at the folder itself: the `.htaccess` file there sends every request to `public/` and keeps the rest private.
 4. Open the site in a browser. The installation screen asks for the Dolibarr address (https), the time zone of the Dolibarr server, the API key of a Dolibarr administrator, and the installation code written in `storage/install-code.txt`, which proves you have access to the site's files.
@@ -52,6 +52,8 @@ The first request creates and migrates the database, as on shared hosting, and t
 
 Extract the zip of the new version over the existing site, overwriting files when asked. This adds the new version under `releases/` and switches `current.php` to it, without touching `.env` or `storage/`. The next request updates the database by itself.
 
+The settings page of the administration interface also shows the installed version and the latest release published on GitHub, and installs it with one button. The server downloads the zip and its two signatures, installs nothing unless the Ed25519 signature verifies against the public key the running version ships (and the ML-DSA-87 one too where OpenSSL 3.5 or later is present), refuses a zip whose version is not the announced one or not newer than the installed one, and a zip holding anything outside `releases/<version>/`, `public/`, `.htaccess` and `current.php`. It then extracts the zip as a manual update would, `current.php` last. The work runs in short steps driven by the page, so a host that cuts requests after 30 seconds is fine, and closing the page only pauses it: the next visit of an administrator carries on. Nothing runs in the background and nothing is sent to GitHub but the requests themselves, with a User-Agent naming the software and its version. The latest release is looked up when an administrator opens the page, at most every 6 hours (`RELEASES_CHECK_HOURS`), or on "Check now". `RELEASES_REPOSITORY` (`owner/name`) and `RELEASES_API_URL` point the lookup at a fork or a mirror speaking the GitHub API. The page says why instead of offering the button when the site does not run from a release zip, when PHP cannot write to the site folder (the Docker image, which is updated by running the new image), or when the zip extension, HTTPS support or the public keys are missing.
+
 Older versions stay under `releases/` and can be deleted once the new version works. To go back to the previous version, write its number in `current.php`. The database is not rolled back.
 
 ## Development
@@ -63,59 +65,7 @@ php artisan migrate
 composer dev
 ```
 
-`vendor/bin/pest` runs the unit and feature tests. The `live` group, never part of that run, calls every tool against a real Dolibarr with valid and invalid arguments. It needs the API URL and the key of an administrator of a non-production instance, where it creates and then deletes the records it works on (third parties, documents, projects, products, contacts), all named after "MCP live test", and the PHP time zone of that instance:
-
-```bash
-export DOLIBARR_LIVE_URL=https://erp.example.test/api/index.php
-export DOLIBARR_LIVE_KEY=<administrator API key>
-export DOLIBARR_LIVE_TIMEZONE=Pacific/Noumea
-vendor/bin/pest --group=live
-```
-
-Optional variables open more of the group; without them the tests that need them are skipped and say why:
-
-- `DOLIBARR_LIVE_DB_HOST`, `DOLIBARR_LIVE_DB_DATABASE`, `DOLIBARR_LIVE_DB_USERNAME` and `DOLIBARR_LIVE_DB_PASSWORD`, with `DOLIBARR_LIVE_DB_PORT`, `DOLIBARR_LIVE_DB_PREFIX` and `DOLIBARR_LIVE_DB_ENTITY` when they differ from the defaults, give the SQL and accounting tools their database.
-- `DOLIBARR_LIVE_RESTRICTED_KEY` is the API key of a user without the right to see every third party (`societe.client.voir`), and `DOLIBARR_LIVE_RESTRICTED_SOCIDS` the comma-separated IDs of the third parties that user is sales representative of. The tests of the restriction act as that user.
-- `DOLIBARR_LIVE_PAYMENTS=1` lets the payment tests record payments on test invoices. The REST API cannot delete a payment, so those payments and their invoices stay on the instance.
-- `DOLIBARR_LIVE_RECORD=1` records the anonymized answers in `tests/Fixtures/Dolibarr` that the feature tests replay.
-
-Run the group against one instance at a time: two runs against the same instance collide on the records they create.
-
-### Adding a tool
-
-A tool is one class in the folder of its domain, `app/Mcp/Tools/<Domain>/<ToolName>.php`, in the namespace `App\Mcp\Tools\<Domain>`, extending `App\Mcp\Tools\DolibarrTool`. The server finds every concrete `DolibarrTool` in those folders by itself, and no other file lists tools. The class carries the `#[Name]` and `#[Description]` attributes and implements `category()`, `requiredRights()`, `schema()` and `run()`. `Customers/GetCustomers.php` is a list tool, `Invoices/GetInvoiceById.php` a detail tool, `Customers/CreateCustomer.php` a write tool and `Analytics/GetSalesSummary.php` an SQL tool.
-
-`DolibarrTool` holds what every domain needs, so a tool does not write it again: `listParameters()`, `listQuery()` and `listResponse()` for a list, `searchQuery()` with `containsCriterion()`, `startsWithCriterion()` and `equalsCriterion()` for a literal search, `statusCriterion()`, `thirdPartyCriterion()` and `withCriteria()` for the `sqlfilters` of a list, `requireVisibleThirdParty()` before creating something for a third party, `createdId()` for the answer of a creation and `deleteAndConfirm()` for a deletion Dolibarr may report without making it. A filter on the third party always goes through `thirdPartyCriterion()`: up to Dolibarr 24 the `thirdparty_ids` parameter lifts the restriction of a user who sees only their own third parties. A tool on an invoice, an order, a supplier order or a proposal also uses the `WorksOnDocuments` trait: reading the document, refusing anything but a draft, finding one of its lines, ranking new lines, carrying every field of a line on update and reading the type of a product. A calendar date given as `YYYY-MM-DD` goes to Dolibarr through `DolibarrDates::timestamp()`. A refusal found before calling Dolibarr is a `ValidationException`, whose message the caller receives.
-
-A tool that works only with some Dolibarr versions declares them with `#[RequiresDolibarr(min: '20.0', max: '23')]`, either bound being optional. Bounds are inclusive and compare on the components they give, so `'23'` covers every 23.x.y. Outside them, the tool is not offered. A detail that changes between versions, such as a parameter or a right name, comes from `$this->version()->pick(['14' => 'old_name', '22' => 'new_name'])`, the value of the newest key the instance has reached. `run()` also finds the version in `$context->version`. A version that cannot be read counts as the newest Dolibarr.
-
-The tests of a tool are `tests/Feature/Mcp/Tools/<Domain>/<ToolName>Test.php`, which replays recorded answers through `InteractsWithMcp`, and `tests/Live/<Domain>/<ToolName>Test.php`, which calls a real Dolibarr through `InteractsWithLiveDolibarr`. `tests/Feature/Mcp/ToolListingTest.php`, `tests/Feature/Mcp/CallTimeAuthorizationTest.php` and `tests/Unit/Mcp/ToolDiscoveryTest.php` check every discovered tool without naming it: listing conditions, closed input schema, annotations of the category, refusal to an unauthorized caller, no description naming a tool the server lacks, a class matching its path and a unique name. Functions and constants declared in a test file are global to the whole suite, so their names carry the name of the tool. A string passed to `__()` needs its entry in `lang/fr.json`.
-
-### Adding an entity
-
-What the server knows about a kind of Dolibarr object sits in `app/Dolibarr/Entities/<Entity>.php`, a class extending `App\Dolibarr\EntityDefinition` named after the entity in StudlyCase: the entity `invoice_template` is `InvoiceTemplate`. Tools and the response shaper name the entity in snake_case (`'invoice'`, `'invoice:full'`), and `EntityDefinition::of('invoice')` finds its class. `summary()` and `standard()` are required, while `sortColumns()`, `dates()`, `lineFields()`, `lineDates()`, `requestedOnly()` and `statuses()` default to nothing. `Customer.php` and `Invoice.php` show the whole contract. A definition reads the version of the instance in `$this->version`. `tests/Unit/Dolibarr/EntityDefinitionTest.php` checks every definition file.
-
-A status filter that the endpoint does not take as a parameter maps each accepted value to its status code in a `STATUS_CODES` constant of the entity, which `statuses()` returns the keys of and the tool passes to `statusCriterion()`.
-
-The fixtures of an entity are in `tests/Fixtures/Dolibarr/<entity>/`, read with `$this->dolibarrFixture('<entity>/<name>')`. `tests/Live/Fixtures/<Entity>FixturesTest.php` records them, passing the raw answers of Dolibarr to `$this->recordFixtures('<entity>', [...])`, which anonymizes and writes them, and fails when a replaced value is still carried by a field the anonymizer kept. Pass the answers as Dolibarr gives them: a field the anonymizer handles badly is fixed in `tests/Live/Support/FixtureAnonymizer.php`, not removed from the answer. A recorder that needs records of a given kind creates them and deletes them afterwards rather than relying on what the instance holds. Recording again draws new synthetic amounts, so the feature tests of that entity need their literal values updated:
-
-```bash
-DOLIBARR_LIVE_RECORD=1 vendor/bin/pest --group=live tests/Live/Fixtures/<Entity>FixturesTest.php
-```
-
-Before handing over a change, format the files it touches and run the checks:
-
-```bash
-vendor/bin/pint <changed files>
-vendor/bin/phpstan analyse
-vendor/bin/pest
-vendor/bin/pest --group=live tests/Live/<Domain>
-npm run test
-```
-
-### Release
-
-`bin/build-release` builds `dist/dolibarr-mcp-<version>.zip` and its `.sha256` file from the working tree, using the version in `VERSION`. `PHP_BIN`, `COMPOSER_BIN` and `NPM_BIN` choose the commands it runs.
+`vendor/bin/pest` runs the tests and `bin/build-release` builds the release zip. [docs/development.md](docs/development.md) covers the live tests against a real Dolibarr, how to add a tool or an entity, and how a release is signed.
 
 ## License
 

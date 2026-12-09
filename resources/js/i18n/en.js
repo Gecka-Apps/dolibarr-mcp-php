@@ -220,6 +220,47 @@ export default {
             copyFailed: 'Copying is not available here. Select the address and copy it by hand.',
         },
     },
+    update: {
+        title: 'Version',
+        installed: 'Installed',
+        latest: 'Latest',
+        notes: 'Release notes',
+        upToDate: 'This server is up to date.',
+        available: 'Version {version} is available.',
+        checked: 'Checked {when}.',
+        check: 'Check now',
+        install: 'Install {version}',
+        retry: 'Try {version} again',
+        resume: 'Continue',
+        checkError: {
+            rate_limited: 'The release source refuses more requests for now. Try again later.',
+            unreachable: 'The release source could not be reached.',
+            no_release: 'No release is published yet.',
+            invalid: 'The release source sent an unexpected answer.',
+        },
+        blockers: {
+            not_deployed: 'This copy does not run from a release zip, so it cannot update itself.',
+            not_writable:
+                'The web server cannot write to the folder of the site, so this copy cannot update itself. Extract the zip of the new version over the site by hand, or with the Docker image, run the new image.',
+            no_zip: 'The zip extension of PHP is missing, so this copy cannot update itself.',
+            no_https:
+                'PHP cannot open HTTPS connections on this server, so it can neither look for new versions nor download them.',
+            cannot_verify:
+                'This copy has no public key to verify releases with, so it installs none.',
+        },
+        phase: {
+            download: 'Downloading version {version}',
+            verify: 'Verifying the signatures of version {version}',
+            extract: 'Extracting version {version}',
+            switch: 'Switching to version {version}',
+        },
+        percent: '{n}%',
+        verifiedBy: 'Signature verified with {algorithms}.',
+        failed: 'The update to version {version} failed. {reason}',
+        stalled: 'The update stopped answering. {reason}',
+        reloading: 'Version {version} is installed. Reloading the page.',
+        lastUpdate: 'Updated from version {from} on {when}, signature verified with {algorithms}.',
+    },
     tools: {
         title: 'Tools',
         intro: 'The tools Claude can use on your behalf, according to your Dolibarr rights and your permissions on this server.',

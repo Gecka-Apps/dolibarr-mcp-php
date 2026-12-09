@@ -20,6 +20,10 @@ dataset('installed routes', [
     'show settings' => ['GET', '/api/settings'],
     'update settings' => ['PUT', '/api/settings'],
     'test database' => ['POST', '/api/settings/test-db'],
+    'show update' => ['GET', '/api/update'],
+    'start update' => ['POST', '/api/update'],
+    'check for update' => ['POST', '/api/update/check'],
+    'update step' => ['POST', '/api/update/step'],
 ]);
 
 dataset('admin routes', [
@@ -31,6 +35,10 @@ dataset('admin routes', [
     'show settings' => ['GET', '/api/settings'],
     'update settings' => ['PUT', '/api/settings'],
     'test database' => ['POST', '/api/settings/test-db'],
+    'show update' => ['GET', '/api/update'],
+    'start update' => ['POST', '/api/update'],
+    'check for update' => ['POST', '/api/update/check'],
+    'update step' => ['POST', '/api/update/step'],
 ]);
 
 it('answers 409 to an anonymous visitor while not installed', function (string $method, string $uri) {

@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Creates the two key pairs that sign a release, Ed25519 and ML-DSA-87, in
+# a folder outside the repository, and writes their public halves to
+# app/Support/Release/keys/, which every release ships to verify the next
+# one. Existing private keys are never replaced.
+#
+#   bin/release-keys [--passphrase] [folder]
+#
+# The folder defaults to RELEASE_KEYS, then to
+# ~/.config/dolibarr-mcp/release-keys. With --passphrase, OpenSSL asks for a
+# passphrase and encrypts each private key with it; bin/build-release then
+# asks for it when signing.
+
+set -euo pipefail
+
+encrypt=()
+if [[ ${1:-} == --passphrase ]]; then
+    encrypt=(-aes-256-cbc)
+    shift
+fi
+
+keys=${1:-${RELEASE_KEYS:-${XDG_CONFIG_HOME:-$HOME/.config}/dolibarr-mcp/release-keys}}
+root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+public=$root/app/Support/Release/keys
+
+command -v openssl > /dev/null || { echo "release-keys: openssl is required" >&2; exit 1; }
+
+if ! openssl list -signature-algorithms 2> /dev/null | grep -qi 'ml-dsa-87'; then
+    echo "release-keys: this OpenSSL has no ML-DSA-87, version 3.5 or later is required" >&2
+    exit 1
+fi
+
+umask 077
+mkdir -p "$keys" "$public"
+
+declare -A algorithms=([ed25519]=ED25519 [ml-dsa-87]=ML-DSA-87)
+
+for name in ed25519 ml-dsa-87; do
+    private=$keys/$name.pem
+
+    if [[ -e $private ]]; then
+        echo "==> $private exists, kept"
+    else
+        openssl genpkey -algorithm "${algorithms[$name]}" "${encrypt[@]}" -out "$private"
+        echo "==> $private created"
+    fi
+
+    openssl pkey -in "$private" -pubout -out "$public/$name.pem"
+    chmod 644 "$public/$name.pem"
+    echo "==> $public/$name.pem written"
+done

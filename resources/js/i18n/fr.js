@@ -222,6 +222,50 @@ export default {
                 'La copie n’est pas disponible ici. Sélectionnez l’adresse et copiez-la à la main.',
         },
     },
+    update: {
+        title: 'Version',
+        installed: 'Installée',
+        latest: 'Dernière',
+        notes: 'Notes de version',
+        upToDate: 'Ce serveur est à jour.',
+        available: 'La version {version} est disponible.',
+        checked: 'Vérifié {when}.',
+        check: 'Vérifier maintenant',
+        install: 'Installer la version {version}',
+        retry: 'Réessayer la version {version}',
+        resume: 'Reprendre',
+        checkError: {
+            rate_limited:
+                'La source des versions refuse d’autres requêtes pour le moment. Réessayez plus tard.',
+            unreachable: 'La source des versions est injoignable.',
+            no_release: 'Aucune version n’est encore publiée.',
+            invalid: 'La source des versions a envoyé une réponse inattendue.',
+        },
+        blockers: {
+            not_deployed:
+                'Cette copie ne fonctionne pas à partir d’un zip de version, elle ne peut donc pas se mettre à jour.',
+            not_writable:
+                'Le serveur web ne peut pas écrire dans le dossier du site, cette copie ne peut donc pas se mettre à jour. Extrayez à la main le zip de la nouvelle version par-dessus le site ou, avec l’image Docker, lancez la nouvelle image.',
+            no_zip: 'L’extension zip de PHP est absente, cette copie ne peut donc pas se mettre à jour.',
+            no_https:
+                'PHP ne peut pas ouvrir de connexion HTTPS sur ce serveur, il ne peut donc ni rechercher ni télécharger de nouvelle version.',
+            cannot_verify:
+                'Cette copie n’a aucune clé publique pour vérifier les versions, elle n’en installe donc aucune.',
+        },
+        phase: {
+            download: 'Téléchargement de la version {version}',
+            verify: 'Vérification des signatures de la version {version}',
+            extract: 'Extraction de la version {version}',
+            switch: 'Passage à la version {version}',
+        },
+        percent: '{n}\u00a0%',
+        verifiedBy: 'Signature vérifiée avec {algorithms}.',
+        failed: 'La mise à jour vers la version {version} a échoué. {reason}',
+        stalled: 'La mise à jour ne répond plus. {reason}',
+        reloading: 'La version {version} est installée. Rechargement de la page.',
+        lastUpdate:
+            'Mise à jour depuis la version {from} le {when}, signature vérifiée avec {algorithms}.',
+    },
     tools: {
         title: 'Outils',
         intro: 'Les outils que Claude peut utiliser en votre nom, selon vos droits Dolibarr et vos autorisations sur ce serveur.',

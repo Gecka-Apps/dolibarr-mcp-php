@@ -9,6 +9,7 @@ use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\StatusController;
 use App\Http\Controllers\TimezoneController;
 use App\Http\Controllers\ToolController;
+use App\Http\Controllers\UpdateController;
 use App\Http\Controllers\UserController;
 use App\Http\Middleware\EnsureInstalled;
 use App\Http\Middleware\EnsureNotInstalled;
@@ -41,6 +42,11 @@ Route::middleware(EnsureInstalled::class)->group(function (): void {
                 Route::get('settings', [SettingsController::class, 'show']);
                 Route::put('settings', [SettingsController::class, 'update']);
                 Route::post('settings/test-db', [SettingsController::class, 'testDatabase']);
+
+                Route::get('update', [UpdateController::class, 'show']);
+                Route::post('update', [UpdateController::class, 'start']);
+                Route::post('update/check', [UpdateController::class, 'check']);
+                Route::post('update/step', [UpdateController::class, 'step']);
             });
         });
     });

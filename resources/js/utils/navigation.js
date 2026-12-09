@@ -6,4 +6,7 @@ export const navigation = {
     assign(url) {
         window.location.assign(url);
     },
+    reload() {
+        window.location.reload();
+    },
 };
